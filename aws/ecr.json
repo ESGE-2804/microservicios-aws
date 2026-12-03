@@ -1,0 +1,80 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "One private ECR repository per microservice.",
+  "Resources": {
+    "UsersRepository": {
+      "Type": "AWS::ECR::Repository",
+      "Properties": {
+        "RepositoryName": {
+          "Fn::Sub": "${AWS::StackName}/users"
+        },
+        "ImageTagMutability": "IMMUTABLE",
+        "EmptyOnDelete": true
+      }
+    },
+    "AuthRepository": {
+      "Type": "AWS::ECR::Repository",
+      "Properties": {
+        "RepositoryName": {
+          "Fn::Sub": "${AWS::StackName}/auth"
+        },
+        "ImageTagMutability": "IMMUTABLE",
+        "EmptyOnDelete": true
+      }
+    },
+    "OrdersRepository": {
+      "Type": "AWS::ECR::Repository",
+      "Properties": {
+        "RepositoryName": {
+          "Fn::Sub": "${AWS::StackName}/orders"
+        },
+        "ImageTagMutability": "IMMUTABLE",
+        "EmptyOnDelete": true
+      }
+    },
+    "ProductsRepository": {
+      "Type": "AWS::ECR::Repository",
+      "Properties": {
+        "RepositoryName": {
+          "Fn::Sub": "${AWS::StackName}/products"
+        },
+        "ImageTagMutability": "IMMUTABLE",
+        "EmptyOnDelete": true
+      }
+    }
+  },
+  "Outputs": {
+    "UsersRepositoryUri": {
+      "Value": {
+        "Fn::GetAtt": [
+          "UsersRepository",
+          "RepositoryUri"
+        ]
+      }
+    },
+    "AuthRepositoryUri": {
+      "Value": {
+        "Fn::GetAtt": [
+          "AuthRepository",
+          "RepositoryUri"
+        ]
+      }
+    },
+    "OrdersRepositoryUri": {
+      "Value": {
+        "Fn::GetAtt": [
+          "OrdersRepository",
+          "RepositoryUri"
+        ]
+      }
+    },
+    "ProductsRepositoryUri": {
+      "Value": {
+        "Fn::GetAtt": [
+          "ProductsRepository",
+          "RepositoryUri"
+        ]
+      }
+    }
+  }
+}

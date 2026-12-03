@@ -1,0 +1,10 @@
+*.db
+*.db-*
+__pycache__/
+target/
+node_modules/
+.env
+.env.*
+.aws/
+*.pem
+*.key

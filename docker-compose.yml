@@ -1,0 +1,53 @@
+name: mini-microservicios
+services:
+  users:
+    build:
+      context: ./users
+    ports:
+      - '127.0.0.1:8000:8000'
+    environment:
+      PORT: '8000'
+      DB_BACKEND: sqlite
+      DB_PATH: /data/users.db
+    volumes:
+      - users_data:/data
+  auth:
+    build:
+      context: ./auth
+    ports:
+      - '127.0.0.1:8001:8001'
+    environment:
+      PORT: '8001'
+      DB_BACKEND: sqlite
+      DB_PATH: /data/auth.db
+      AUTH_DEMO_EMAIL:
+      AUTH_DEMO_PASSWORD:
+    volumes:
+      - auth_data:/data
+  orders:
+    build:
+      context: ./orders
+    ports:
+      - '127.0.0.1:8002:8002'
+    environment:
+      PORT: '8002'
+      DB_BACKEND: sqlite
+      DB_PATH: /data/orders.db
+    volumes:
+      - orders_data:/data
+  products:
+    build:
+      context: ./products
+    ports:
+      - '127.0.0.1:8003:8003'
+    environment:
+      PORT: '8003'
+      DB_BACKEND: sqlite
+      DB_PATH: /data/products.db
+    volumes:
+      - products_data:/data
+volumes:
+  users_data: {}
+  auth_data: {}
+  orders_data: {}
+  products_data: {}
