@@ -13,6 +13,7 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parent
 PORTS = {"users": 8000, "auth": 8001, "orders": 8002, "products": 8003}
 URLS = {service: f"http://127.0.0.1:{port}" for service, port in PORTS.items()}
+REQUEST_TIMEOUT = 4
 
 
 def docker(*args, capture=False):
@@ -37,7 +38,7 @@ def request(service, method, path, expected=200, data=None):
     body = json.dumps(data).encode() if data is not None else None
     req = Request(url, data=body, method=method, headers={"Content-Type": "application/json"})
     try:
-        response = urlopen(req, timeout=4)
+        response = urlopen(req, timeout=REQUEST_TIMEOUT)
     except HTTPError as error:
         response = error
     with response:

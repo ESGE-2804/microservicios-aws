@@ -5,6 +5,7 @@ param(
     [ValidatePattern('^[a-z][a-z0-9-]{2,29}$')][string]$ProyectoAws = 'microservicios-lab',
     [Parameter(Mandatory)][ValidatePattern('^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$')][string]$Etiqueta,
     [Parameter(Mandatory)][ValidatePattern('^(?:[0-9]{1,3}\.){3}[0-9]{1,3}/(?:[1-9]|[12][0-9]|3[0-2])$')][string]$Cidr,
+    [ValidateSet(0,1)][int]$TareasPorServicio = 1,
     [switch]$Ejecutar
 )
 
@@ -15,12 +16,12 @@ if (@($ip.Split('.') | Where-Object { [int]$_ -gt 255 -or $_ -ne ([int]$_).ToStr
 }
 $stack = "$ProyectoAws-app"
 if (-not $Ejecutar) {
-    Write-Host "Vista previa: desplegar 4 servicios Fargate y 4 tablas DynamoDB en $stack ($Region), con entrada desde $Cidr. Etiqueta $Etiqueta."
+    Write-Host "Vista previa: configurar 4 servicios Fargate ($TareasPorServicio tarea por servicio) y 4 tablas DynamoDB en $stack ($Region), con entrada desde $Cidr. Etiqueta $Etiqueta."
     return
 }
 
 $outputs = Get-StackOutputs "$ProyectoAws-ecr"
-$overrides = @("AllowedCidr=$Cidr")
+$overrides = @("AllowedCidr=$Cidr", "TasksPerService=$TareasPorServicio")
 foreach ($service in $Servicios.Keys) {
     $key = $Servicios[$service]
     $uri = $outputs["${key}RepositoryUri"]

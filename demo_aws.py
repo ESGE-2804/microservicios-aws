@@ -24,10 +24,14 @@ def main():
     parser.add_argument('--proyecto', default='microservicios-lab')
     parser.add_argument('--ejecutar', action='store_true')
     parser.add_argument('--omitir-simulacion-iam', action='store_true')
+    parser.add_argument('--conservar-datos', action='store_true',
+                        help='Conserva los registros verificados y prueba el borrado con registros separados')
     args = parser.parse_args()
     if not args.ejecutar:
         print('Vista previa: comprobar CRUD, login, DynamoDB, reemplazo de tareas, IAM y CloudWatch.')
         return
+
+    demo.REQUEST_TIMEOUT = 25
 
     stack = f'{args.proyecto}-app'
 
@@ -105,7 +109,14 @@ def main():
         demo.check(table_item('auth', attempt_key) == attempts[0], 'Auth perdió el registro histórico')
         demo.check(demo.request('auth', 'POST', '/login', data=account) == {'valid': True}, 'Login tras reemplazo')
         print('Persistencia verificada después de reemplazar las cuatro tareas.', flush=True)
-        demo.delete_items(items)
+        if args.conservar_datos:
+            disposable = {}
+            demo.create_and_update(disposable, f'delete-{token}@example.test')
+            demo.delete_items(disposable)
+            print('Registros de la demostración conservados:',
+                  {service: row['id'] for service, (_, row) in items.items()}, flush=True)
+        else:
+            demo.delete_items(items)
         items.clear()
     finally:
         if items:
@@ -120,7 +131,13 @@ def main():
         for service, prefix in OUTPUT_PREFIX.items():
             result = aws('iam', 'simulate-principal-policy', '--policy-source-arn', outputs[f'{prefix}TaskRoleArn'],
                          '--action-names', 'dynamodb:GetItem', '--resource-arns', *arns.values())
-            decisions = {item['EvalResourceName']: item['EvalDecision'] for item in result['EvaluationResults']}
+            decisions = {}
+            for item in result['EvaluationResults']:
+                by_resource = item.get('ResourceSpecificResults')
+                if by_resource:
+                    decisions.update((row['EvalResourceName'], row['EvalResourceDecision']) for row in by_resource)
+                else:
+                    decisions[item['EvalResourceName']] = item['EvalDecision']
             demo.check(set(decisions) == set(arns.values()) and all(
                 decision == 'allowed' if arn == arns[service] else decision in ('implicitDeny', 'explicitDeny')
                 for arn, decision in decisions.items()
@@ -131,8 +148,8 @@ def main():
         stream = f'app/{service}/{current[service].split("/")[-1]}'
         deadline = time.monotonic() + 45
         while True:
-            result = aws('logs', 'filter-log-events', '--log-group-name', outputs[f'{prefix}LogGroupName'],
-                         '--log-stream-name-prefix', stream, '--limit', '5', '--no-paginate')
+            result = aws('logs', 'get-log-events', '--log-group-name', outputs[f'{prefix}LogGroupName'],
+                         '--log-stream-name', stream, '--limit', '5', '--no-paginate')
             if result['events']:
                 print(f'{service}: CloudWatch recibió {len(result["events"])} eventos de la tarea nueva.', flush=True)
                 break

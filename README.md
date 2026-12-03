@@ -22,7 +22,7 @@ python demo.py
 
 `demo.py` requiere Python 3.10 o posterior. Comprueba las respuestas JSON, el CRUD, el login y los registros de cada SQLite después de recrear los contenedores. Las pruebas eliminan los registros CRUD que crean y conservan los intentos de login como evidencia. `docker compose down` detiene los servicios y conserva los volúmenes.
 
-La preparación verificó las cuatro APIs como procesos locales con SQLite y con DynamoDB Local. Pasaron las pruebas de CRUD, login, unicidad de correos y persistencia tras reiniciar. La configuración de Compose y ambas plantillas de CloudFormation también pasaron validación. La compilación de imágenes con el motor Docker y la ejecución en AWS quedan pendientes.
+La preparación verificó las cuatro APIs con SQLite y DynamoDB Local. La prueba con Docker Desktop y Compose también pasó en Windows, incluida la recreación de los cuatro contenedores, el acceso a los volúmenes y la persistencia de los registros. Ambas plantillas pasaron la validación de CloudFormation.
 
 ### Contrato HTTP
 
@@ -91,6 +91,12 @@ python demo_aws.py --perfil $perfil --region $region --ejecutar
 El primer script construye las cuatro imágenes, prepara ECR, autentica a Docker y verifica los digests publicados. El segundo fija esos digests en las definiciones de tarea. El tercero consulta las IP públicas, genera una cuenta ficticia de Auth, prueba el CRUD y el login, lee registros de las cuatro tablas y reemplaza las cuatro tareas. Compara sus identificadores y vuelve a verificar los datos. También consulta CloudWatch y simula el acceso de cada rol a su tabla y a las otras tres. Al terminar elimina los registros CRUD y la credencial temporal. Si el operador carece de permiso para simular IAM, `--omitir-simulacion-iam` permite continuar y deja pendiente esa comprobación.
 
 Para usar otro nombre de laboratorio, pasa el mismo valor en `-ProyectoAws` para los scripts PowerShell y `--proyecto` para `demo_aws.py`.
+
+Para conservar registros de muestra tras la comprobación, agrega `--conservar-datos` a `demo_aws.py`. El script prueba el borrado con registros separados y retira la credencial de prueba de Auth.
+
+### Pausar y reanudar los servicios
+
+Ejecuta `desplegar-servicios.ps1` con la misma etiqueta y `-TareasPorServicio 0 -Ejecutar` para detener las tareas y conservar las tablas, imágenes y registros. Cambia el valor a `1` para reanudar. Tras reanudar, consulta las nuevas IP públicas de las tareas.
 
 ### Eliminar recursos tras la demostración
 

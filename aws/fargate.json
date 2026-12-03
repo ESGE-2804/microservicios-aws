@@ -2,6 +2,12 @@
   "AWSTemplateFormatVersion": "2010-09-09",
   "Description": "Four independent microservices on ECS Fargate, each with a DynamoDB table.",
   "Parameters": {
+    "TasksPerService": {
+      "Type": "Number",
+      "Default": 1,
+      "AllowedValues": [0, 1],
+      "Description": "Use 0 to pause the four services while retaining images and data."
+    },
     "AllowedCidr": {
       "Type": "String",
       "Description": "Allowed IPv4 CIDR; use the demonstrator public address followed by /32.",
@@ -364,7 +370,7 @@
         "TaskDefinition": {
           "Ref": "UsersTask"
         },
-        "DesiredCount": 1,
+        "DesiredCount": {"Ref": "TasksPerService"},
         "DeploymentConfiguration": {
           "MaximumPercent": 200,
           "MinimumHealthyPercent": 100,
@@ -593,7 +599,7 @@
         "TaskDefinition": {
           "Ref": "AuthTask"
         },
-        "DesiredCount": 1,
+        "DesiredCount": {"Ref": "TasksPerService"},
         "DeploymentConfiguration": {
           "MaximumPercent": 200,
           "MinimumHealthyPercent": 100,
@@ -825,7 +831,7 @@
         "TaskDefinition": {
           "Ref": "OrdersTask"
         },
-        "DesiredCount": 1,
+        "DesiredCount": {"Ref": "TasksPerService"},
         "DeploymentConfiguration": {
           "MaximumPercent": 200,
           "MinimumHealthyPercent": 100,
@@ -1057,7 +1063,7 @@
         "TaskDefinition": {
           "Ref": "ProductsTask"
         },
-        "DesiredCount": 1,
+        "DesiredCount": {"Ref": "TasksPerService"},
         "DeploymentConfiguration": {
           "MaximumPercent": 200,
           "MinimumHealthyPercent": 100,
